@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROMIG s.r.o. — Garážové brány | Skladom</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root { --accent: #63bc46; --accent-dark: #4a9433; --bg: #080402; }
+body{overflow-x:hidden;margin:0;color:#ffffff;background:#080402;font-family:'Inter',sans-serif}
+*{box-sizing:border-box}
+h1{font-size:clamp(2rem,6vw,4.5rem);line-height:1.1;color:#ffffff}
+h2{font-size:clamp(1.4rem,4vw,2.8rem);line-height:1.2;color:#ffffff}
+h3{font-size:clamp(1rem,2.5vw,1.5rem);color:#ffffff}
+p{font-size:clamp(0.9rem,2vw,1.05rem);line-height:1.75;color:#cccccc}
+a{color:inherit}
+.product-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+.advantages{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.btn{display:inline-block;padding:clamp(12px,2vw,18px) clamp(20px,4vw,44px);border-radius:8px;font-weight:700;cursor:pointer;color:#ffffff;text-decoration:none;border:none;font-family:'Inter',sans-serif;font-size:1rem}
+.btn-outline{background:transparent;border:2px solid rgba(255,255,255,0.3);color:#ffffff}
+.size-table{width:100%;overflow-x:auto;display:block}
+.size-table th{color:#ffffff;background:rgba(255,255,255,0.1)}
+.size-table td{color:#e0e0e0}
+canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.scene-inner{position:relative;z-index:1}
+nav{position:fixed;top:0;width:100%;z-index:100;color:#ffffff;backdrop-filter:blur(20px);background:rgba(8,4,2,0.7);border-bottom:1px solid rgba(255,255,255,0.08);padding:0 40px;height:64px;display:flex;align-items:center;justify-content:space-between}
+nav a{color:#ffffff;text-decoration:none}
+.nav-center{color:#ffffff;font-weight:600;font-size:15px}
+.card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:16px;padding:24px;color:#ffffff;transition:transform 0.3s ease,box-shadow 0.3s ease;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.card h3{color:#ffffff}
+.card p{color:#b0b0b0}
+.card ul li{color:#cccccc}
+.tag{display:inline-block;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:0.05em;color:#ffffff}
+.form-label{color:#cccccc;font-size:14px;margin-bottom:6px;display:block}
+.form-input{width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:12px 16px;color:#ffffff;font-size:15px;font-family:'Inter',sans-serif}
+.form-input::placeholder{color:rgba(255,255,255,0.35)}
+.form-input:focus{outline:none;border-color:#63bc46}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal-box{background:#111;border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:40px;max-width:480px;width:90%;color:#ffffff;position:relative}
+.modal-box h3{color:#ffffff}
+.modal-box p{color:#cccccc}
+.nav-dot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,0.3);transition:all 0.3s;cursor:pointer}
+.nav-dot.active{background:#ffffff;transform:scale(1.4)}
+.progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#63bc46,#a0e080);z-index:101;width:0%;transition:width 0.1s;pointer-events:none}
+.scene{height:500vh}
+.scene-sticky{position:sticky;top:0;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.scene-content{position:relative;z-index:1;width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(16px,4vw,60px);opacity:0;transform:translateY(24px);transition:opacity 0.8s ease,transform 0.8s ease}
+.scene-content.active{opacity:1;transform:translateY(0)}
+@media(max-width:768px){
+.nav-links{display:none}
+.hero-sub{font-size:1rem;color:#cccccc}
+.product-grid{grid-template-columns:1fr}
+.filter-bar{flex-wrap:wrap}
+.contact-grid{flex-direction:column!important}
+}
+@media(max-width:480px){
+.advantages{grid-template-columns:1fr 1fr}
+.size-table td,.size-table th{padding:6px 8px;font-size:12px}
+}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,0.3);transform:scale(0);animation:ripple-anim 0.6s linear;pointer-events:none}
+@keyframes ripple-anim{to{transform:scale(4);opacity:0}}
+.hero-badge{background:rgba(99,188,70,0.15);border:1px solid rgba(99,188,70,0.4);color:#63bc46;padding:6px 18px;border-radius:20px;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:24px;display:inline-block}
+.stat-num{color:#63bc46;font-size:clamp(2rem,4vw,3rem);font-weight:800;font-family:'Bebas Neue',sans-serif;letter-spacing:0.05em}
+.stat-label{color:#888;font-size:13px;text-transform:uppercase;letter-spacing:0.1em}
+.accent-line{width:60px;height:3px;background:#63bc46;margin:16px auto 48px}
+.scroll-ind{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,0.4);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:8px;animation:bounce-ind 2s infinite}
+@keyframes bounce-ind{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-8px)}}
+/* Loading screen */
+#loading-screen{position:fixed;top:0;left:0;width:100%;height:100%;background:#080402;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.5s ease}
+#loading-logo{animation:logo-pulse 1.8s ease forwards}
+@keyframes logo-pulse{0%{opacity:0;transform:scale(0.8)}60%{opacity:1;transform:scale(1.02)}100%{opacity:1;transform:scale(1)}}
+#loading-name{color:#63bc46;letter-spacing:0.3em;font-size:14px;text-transform:uppercase;margin-top:16px;opacity:0;animation:fade-in-name 0.8s ease 0.5s forwards}
+@keyframes fade-in-name{to{opacity:1}}
+#loading-bar-bg{width:200px;height:2px;background:rgba(255,255,255,0.1);border-radius:2px;margin-top:24px;overflow:hidden}
+#loading-bar-fill{height:100%;background:#63bc46;width:0%;transition:width 1.8s linear}
+#main-content{opacity:0;transition:opacity 0.5s ease}
+</style>
+</head>
+<body>
+
+<!-- LOADING SCREEN -->
+<div id="loading-screen">
+  <img src="https://i0.wp.com/romig.sk/wp-content/uploads/2018/04/cropped-romig-logo-new-1.png?fit=288%2C88&ssl=1" id="loading-logo" alt="ROMIG" style="max-width:160px;filter:brightness(1.2)" onerror="this.outerHTML='<div id=\'loading-logo\' style=\'width:80px;height:80px;border-radius:50%;background:#63bc46;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:24px;color:#fff\'>RO</div>'">
+  <div id="loading-name">ROMIG s.r.o.</div>
+  <div id="loading-bar-bg"><div id="loading-bar-fill"></div></div>
+</div>
+
+<!-- MAIN CONTENT -->
+<div id="main-content">
+
+<!-- Canvas -->
+<canvas id="bgCanvas"></canvas>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- NAV DOTS -->
+<div style="position:fixed;right:20px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px;z-index:50" id="navDots">
+  <div class="nav-dot active" onclick="scrollToScene(0)"></div>
+  <div class="nav-dot" onclick="scrollToScene(1)"></div>
+  <div class="nav-dot" onclick="scrollToScene(2)"></div>
+  <div class="nav-dot" onclick="scrollToScene(3)"></div>
+  <div class="nav-dot" onclick="scrollToScene(4)"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <img src="https://i0.wp.com/romig.sk/wp-content/uploads/2018/04/cropped-romig-logo-new-1.png?fit=288%2C88&ssl=1" alt="ROMIG" style="max-height:36px" onerror="this.outerHTML='<div style=\'width:40px;height:40px;border-radius:50%;background:#63bc46;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:#fff\'>RO</div>'">
+  <span class="nav-center nav-links">ROMIG s.r.o. — Garážové brány</span>
+  <button class="btn" style="background:#63bc46;color:#ffffff;padding:10px 24px;border-radius:6px;font-size:14px" onclick="scrollToScene(4)">Vyžiadať ponuku</button>
+</nav>
+
+<!-- MASCOT -->
+<div id="mascot" style="position:fixed;bottom:24px;right:24px;width:72px;cursor:pointer;z-index:50">
+  <div id="speech-bubble" style="position:absolute;bottom:80px;right:0;background:#fff;color:#111;border-radius:12px;padding:8px 14px;font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 0.3s;font-family:Inter,sans-serif;font-weight:600;box-shadow:0 4px 16px rgba(0,0,0,0.3)">Skladom a pripravené! 🏭</div>
+  <svg viewBox="0 0 72 80" xmlns="http://www.w3.org/2000/svg">
+    <!-- Hard hat -->
+    <ellipse cx="36" cy="18" rx="20" ry="10" fill="#FFD600"/>
+    <rect x="16" y="22" width="40" height="6" rx="3" fill="#FFD600"/>
+    <!-- Head -->
+    <circle cx="36" cy="32" r="14" fill="#FDBCB4"/>
+    <!-- Smile -->
+    <path d="M29 36 Q36 42 43 36" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <!-- Eyes -->
+    <circle cx="31" cy="30" r="2" fill="#2c3e50"/>
+    <circle cx="41" cy="30" r="2" fill="#2c3e50"/>
+    <!-- Cheeks -->
+    <circle cx="28" cy="35" r="3" fill="rgba(255,100,100,0.3)"/>
+    <circle cx="44" cy="35" r="3" fill="rgba(255,100,100,0.3)"/>
+    <!-- Body (coveralls) -->
+    <rect x="20" y="46" width="32" height="28" rx="6" fill="#E8401C"/>
+    <!-- Tool belt -->
+    <rect x="18" y="60" width="36" height="6" rx="3" fill="#8B4513"/>
+    <!-- Boots -->
+    <rect x="20" y="70" width="12" height="10" rx="3" fill="#2c3e50"/>
+    <rect x="40" y="70" width="12" height="10" rx="3" fill="#2c3e50"/>
+    <!-- Right arm with wrench -->
+    <rect x="52" y="46" width="8" height="20" rx="4" fill="#E8401C"/>
+    <rect x="54" y="30" width="6" height="18" rx="3" fill="#888"/>
+    <rect x="52" y="28" width="10" height="4" rx="2" fill="#888"/>
+    <!-- Left arm -->
+    <rect x="12" y="46" width="8" height="20" rx="4" fill="#E8401C"/>
+  </svg>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="productModal" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button onclick="closeModal()" style="position:absolute;top:16px;right:20px;color:#ffffff;font-size:24px;cursor:pointer;background:none;border:none;line-height:1">×</button>
+    <h3 id="modalTitle" style="color:#ffffff;margin-top:0">Záujem o produkt</h3>
+    <p style="color:#b0b0b0;font-size:0.9rem">Vyplňte kontakt a ozveme sa do 24 hodín s cenovou ponukou.</p>
+    <div style="display:flex;gap:12px;margin-top:24px;flex-wrap:wrap">
+      <a id="modalWhatsapp" href="#" target="_blank" style="background:#25D366;color:#ffffff;border-radius:8px;padding:14px 24px;font-weight:700;text-decoration:none;display:inline-block">💬 WhatsApp</a>
+      <a id="modalEmail" href="#" style="background:rgba(255,255,255,0.1);color:#ffffff;border:1px solid rgba(255,255,255,0.2);border-radius:8px;padding:14px 24px;font-weight:700;text-decoration:none;display:inline-block">✉️ Email</a>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCENE 1 — HERO ============ -->
+<div class="scene" id="scene0">
+  <div class="scene-sticky">
+    <div class="scene-content active scene-inner" id="content0" style="text-align:center">
+      <div class="hero-badge">Bratislava · Garážové brány</div>
+      <h1>
+        <span style="display:block;font-weight:300;color:#ffffff">Váš partner pre</span>
+        <span style="display:block;font-weight:800;color:#63bc46;font-family:'Bebas Neue',sans-serif;font-size:clamp(3rem,8vw,7rem);letter-spacing:0.03em">ROMIG s.r.o.</span>
+      </h1>
+      <p class="hero-sub" style="color:#b0b0b0;font-size:clamp(1rem,2vw,1.25rem);max-width:600px;margin:20px auto">Sekčné a krídlové garážové brány skladom. Okamžitý odber, doprava na miesto montáže po celom Slovensku.</p>
+      <div style="display:inline-flex;gap:48px;margin:40px 0;flex-wrap:wrap;justify-content:center">
+        <div><div class="stat-num" data-target="20">0</div><div class="stat-label">produktov</div></div>
+        <div><div class="stat-num" data-target="0">0</div><div class="stat-label" style="color:#888">dní čakania</div></div>
+        <div><div class="stat-num" data-target="15">0</div><div class="stat-label" style="color:#888">rokov Pemat</div></div>
+      </div>
+      <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" style="background:#63bc46;color:#ffffff" onclick="scrollToScene(2)">Pozrieť katalóg ↓</button>
+        <button class="btn btn-outline" onclick="scrollToScene(4)">Vyžiadať B2B cenu</button>
+      </div>
+      <div class="scroll-ind">
+        <span style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase">Scroll</span>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 3v10M4 9l4 4 4-4" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCENE 2 — VÝHODY ============ -->
+<div class="scene" id="scene1">
+  <div class="scene-sticky">
+    <div class="scene-content scene-inner" id="content1" style="text-align:center">
+      <h2>Prečo si vybrať práve nás?</h2>
+      <div class="accent-line"></div>
+      <div class="advantages" style="max-width:900px;margin:0 auto">
+        <div class="card" style="text-align:left">
+          <div style="font-size:2.5rem;margin-bottom:16px">🏭</div>
+          <h3 style="color:#ffffff;font-size:1.25rem;margin-bottom:8px">Tovar skladom</h3>
+          <p style="color:#b0b0b0;font-size:0.95rem;line-height:1.7;margin:0">Okamžitý odber bez čakania na výrobu. Typizované rozmery vždy k dispozícii.</p>
+        </div>
+        <div class="card" style="text-align:left">
+          <div style="font-size:2.5rem;margin-bottom:16px">🚚</div>
+          <h3 style="color:#ffffff;font-size:1.25rem;margin-bottom:8px">Doprava k vám</h3>
+          <p style="color:#b0b0b0;font-size:0.95rem;line-height:1.7;margin:0">Doručíme priamo na miesto montáže alebo do vášho skladu po celom Slovensku.</p>
+        </div>
+        <div class="card" style="text-align:left">
+          <div style="font-size:2.5rem;margin-bottom:16px">📱</div>
+          <h3 style="color:#ffffff;font-size:1.25rem;margin-bottom:8px">WiFi ovládanie</h3>
+          <p style="color:#b0b0b0;font-size:0.95rem;line-height:1.7;margin:0">Každá brána podporuje smart ovládanie cez smartfón — moderný štandard bez príplatku.</p>
+        </div>
+        <div class="card" style="text-align:left">
+          <div style="font-size:2.5rem;margin-bottom:16px">📐</div>
+          <h3 style="color:#ffffff;font-size:1.25rem;margin-bottom:8px">Typizované rozmery</h3>
+          <p style="color:#b0b0b0;font-size:0.95rem;line-height:1.7;margin:0">Žiadne zákazkové miery. Štandardné rozmery = rýchla objednávka, nižšia cena.</p>
+        </div>
+      </div>
+      <p style="color:#888;font-style:italic;margin-top:32px;font-size:0.9rem">"Partnerstvo s Pemat Slovakia znamená tovar vždy dostupný, podmienky šité na mieru vašej firmy."</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCENE 3 — KATALÓG ============ -->
+<div class="scene" id="scene2">
+  <div class="scene-sticky" style="overflow-y:auto">
+    <div class="scene-content scene-inner" id="content2" style="padding-top:80px;padding-bottom:40px">
+      <h2 style="text-align:center">Katalóg produktov</h2>
+      <div class="accent-line"></div>
+      <!-- Filter bar -->
+      <div class="filter-bar" style="display:flex;gap:8px;margin-bottom:32px;justify-content:center">
+        <button class="filter-btn active-filter" data-filter="all" onclick="filterProducts('all',this)" style="background:#63bc46;color:#ffffff;border-radius:6px;padding:8px 20px;font-weight:600;border:none;cursor:pointer;font-family:Inter,sans-serif">Všetky</button>
+        <button class="filter-btn" data-filter="sekcne" onclick="filterProducts('sekcne',this)" style="background:rgba(255,255,255,0.06);color:#cccccc;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 20px;cursor:pointer;font-family:Inter,sans-serif">Sekčné brány</button>
+        <button class="filter-btn" data-filter="kridlove" onclick="filterProducts('kridlove',this)" style="background:rgba(255,255,255,0.06);color:#cccccc;border:1px solid rgba(255,255,255,0.1);border-radius:6px;padding:8px 20px;cursor:pointer;font-family:Inter,sans-serif">Krídlové brány</button>
+      </div>
+      <div class="product-grid">
+
+        <!-- Sekčná biela -->
+        <div class="card product-card" data-category="sekcne" data-product="Typizovaná sekčná garážová brána biela">
+          <div class="tag" style="position:absolute;top:16px;right:16px;background:rgba(99,188,70,0.2);color:#63bc46;border:1px solid rgba(99,188,70,0.4)">Skladom ✓</div>
+          <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px">
+            <rect x="10" y="20" width="100" height="110" rx="4" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="rgba(255,255,255,0.04)"/>
+            <line x1="10" y1="57" x2="110" y2="57" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <line x1="10" y1="94" x2="110" y2="94" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <rect x="45" y="120" width="30" height="6" rx="2" stroke="rgba(255,255,255,0.4)" stroke-width="1" fill="rgba(99,188,70,0.2)"/>
+            <circle cx="60" cy="10" r="4" stroke="rgba(255,255,255,0.3)" stroke-width="1" fill="rgba(255,255,255,0.05)"/>
+          </svg>
+          <h3 style="color:#ffffff;font-size:1.1rem;font-weight:700;margin:16px 0 8px">Sekčná brána — Biela RAL9016</h3>
+          <div style="color:#63bc46;font-size:0.9rem;font-weight:600;margin-bottom:12px">od 2500×2000 mm · 801 € s DPH</div>
+          <ul style="color:#b0b0b0;font-size:0.9rem;list-style:none;padding:0;margin:0 0 16px">
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Šírky: 2500 – 5000 mm</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Výšky: 2000 – 2220 mm</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Polyuretánová výplň, ISO 9001</li>
+          </ul>
+          <button class="btn" style="width:100%;background:#63bc46;color:#ffffff;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;margin-top:4px" onclick="openModal('Typizovaná sekčná garážová brána biela')">Vyžiadať cenu</button>
+        </div>
+
+        <!-- Sekčná antracit -->
+        <div class="card product-card" data-category="sekcne" data-product="Typizovaná sekčná garážová brána antracit">
+          <div class="tag" style="position:absolute;top:16px;right:16px;background:rgba(99,188,70,0.2);color:#63bc46;border:1px solid rgba(99,188,70,0.4)">Skladom ✓</div>
+          <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px">
+            <rect x="10" y="20" width="100" height="110" rx="4" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="rgba(99,188,70,0.06)"/>
+            <line x1="10" y1="57" x2="110" y2="57" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <line x1="10" y1="94" x2="110" y2="94" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <rect x="45" y="120" width="30" height="6" rx="2" stroke="rgba(255,255,255,0.4)" stroke-width="1" fill="rgba(99,188,70,0.2)"/>
+            <rect x="25" y="35" width="70" height="8" rx="2" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+            <rect x="25" y="70" width="70" height="8" rx="2" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+            <rect x="25" y="105" width="70" height="8" rx="2" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+          </svg>
+          <h3 style="color:#ffffff;font-size:1.1rem;font-weight:700;margin:16px 0 8px">Sekčná brána — Antracit RAL7016</h3>
+          <div style="color:#63bc46;font-size:0.9rem;font-weight:600;margin-bottom:12px">od 2500×2000 mm · 801 € s DPH</div>
+          <ul style="color:#b0b0b0;font-size:0.9rem;list-style:none;padding:0;margin:0 0 16px">
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Šírky: 2500 – 5000 mm</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Výšky: 2000 – 2220 mm</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Tiché kolesá, certifikát bezpečnosti</li>
+          </ul>
+          <button class="btn" style="width:100%;background:#63bc46;color:#ffffff;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;margin-top:4px" onclick="openModal('Typizovaná sekčná garážová brána antracit')">Vyžiadať cenu</button>
+        </div>
+
+        <!-- Sekčná zlatý dub -->
+        <div class="card product-card" data-category="sekcne" data-product="Typizovaná sekčná garážová brána zlatý dub">
+          <div class="tag" style="position:absolute;top:16px;right:16px;background:rgba(99,188,70,0.2);color:#63bc46;border:1px solid rgba(99,188,70,0.4)">Skladom ✓</div>
+          <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px">
+            <rect x="10" y="20" width="100" height="110" rx="4" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="rgba(99,188,70,0.04)"/>
+            <line x1="10" y1="57" x2="110" y2="57" stroke="rgba(255,200,0,0.4)" stroke-width="1.5"/>
+            <line x1="10" y1="94" x2="110" y2="94" stroke="rgba(255,200,0,0.4)" stroke-width="1.5"/>
+            <rect x="45" y="120" width="30" height="6" rx="2" stroke="rgba(255,200,0,0.5)" stroke-width="1" fill="rgba(99,188,70,0.2)"/>
+          </svg>
+          <h3 style="color:#ffffff;font-size:1.1rem;font-weight:700;margin:16px 0 8px">Sekčná brána — Zlatý dub</h3>
+          <div style="color:#63bc46;font-size:0.9rem;font-weight:600;margin-bottom:12px">od 2500×2000 mm · 838 € s DPH</div>
+          <ul style="color:#b0b0b0;font-size:0.9rem;list-style:none;padding:0;margin:0 0 16px">
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Šírky: 2500 – 5000 mm</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Imitácia dreva, premium dizajn</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Tepelná izolácia PU výplň</li>
+          </ul>
+          <button class="btn" style="width:100%;background:#63bc46;color:#ffffff;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;margin-top:4px" onclick="openModal('Typizovaná sekčná garážová brána zlatý dub')">Vyžiadať cenu</button>
+        </div>
+
+        <!-- Krídlová brána pre RD -->
+        <div class="card product-card" data-category="kridlove" data-product="Krídlová brána pre rodinné domy">
+          <div class="tag" style="position:absolute;top:16px;right:16px;background:rgba(99,188,70,0.2);color:#63bc46;border:1px solid rgba(99,188,70,0.4)">Skladom ✓</div>
+          <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px">
+            <rect x="8" y="15" width="46" height="120" rx="3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="rgba(99,188,70,0.04)"/>
+            <rect x="66" y="15" width="46" height="120" rx="3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="rgba(99,188,70,0.04)"/>
+            <circle cx="54" cy="75" r="4" fill="rgba(99,188,70,0.5)" stroke="rgba(99,188,70,0.8)" stroke-width="1"/>
+            <circle cx="66" cy="75" r="4" fill="rgba(99,188,70,0.5)" stroke="rgba(99,188,70,0.8)" stroke-width="1"/>
+            <line x1="5" y1="135" x2="115" y2="135" stroke="rgba(255,255,255,0.2)" stroke-width="2"/>
+          </svg>
+          <h3 style="color:#ffffff;font-size:1.1rem;font-weight:700;margin:16px 0 8px">Krídlová brána pre rodinné domy</h3>
+          <div style="color:#63bc46;font-size:0.9rem;font-weight:600;margin-bottom:12px">Dvojkrídlová · Farby podľa výberu</div>
+          <ul style="color:#b0b0b0;font-size:0.9rem;list-style:none;padding:0;margin:0 0 16px">
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Biela, antracit, zlatý dub, orech</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>WiFi pohon kompatibilný</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Galvanicky upravené kovanie</li>
+          </ul>
+          <button class="btn" style="width:100%;background:#63bc46;color:#ffffff;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;margin-top:4px" onclick="openModal('Krídlová brána pre rodinné domy')">Vyžiadať cenu</button>
+        </div>
+
+        <!-- Krídlová priemyselná -->
+        <div class="card product-card" data-category="kridlove" data-product="Krídlová brána pre priemyselné objekty">
+          <div class="tag" style="position:absolute;top:16px;right:16px;background:rgba(99,188,70,0.2);color:#63bc46;border:1px solid rgba(99,188,70,0.4)">Skladom ✓</div>
+          <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px">
+            <rect x="5" y="10" width="50" height="125" rx="3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="rgba(99,188,70,0.04)"/>
+            <rect x="65" y="10" width="50" height="125" rx="3" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" fill="rgba(99,188,70,0.04)"/>
+            <rect x="10" y="20" width="40" height="10" rx="1" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+            <rect x="10" y="60" width="40" height="10" rx="1" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+            <rect x="10" y="100" width="40" height="10" rx="1" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+            <rect x="70" y="20" width="40" height="10" rx="1" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+            <rect x="70" y="60" width="40" height="10" rx="1" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+            <rect x="70" y="100" width="40" height="10" rx="1" fill="rgba(255,255,255,0.07)" stroke="rgba(255,255,255,0.2)" stroke-width="0.5"/>
+          </svg>
+          <h3 style="color:#ffffff;font-size:1.1rem;font-weight:700;margin:16px 0 8px">Krídlová brána pre priemysel</h3>
+          <div style="color:#63bc46;font-size:0.9rem;font-weight:600;margin-bottom:12px">Ťažká konštrukcia · B2B ceny</div>
+          <ul style="color:#b0b0b0;font-size:0.9rem;list-style:none;padding:0;margin:0 0 16px">
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Pre sklady, haly, prevádzky</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Automatický pohon, závory</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>ISO 9001:2015 certifikát</li>
+          </ul>
+          <button class="btn" style="width:100%;background:#63bc46;color:#ffffff;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;margin-top:4px" onclick="openModal('Krídlová brána pre priemyselné objekty')">Vyžiadať cenu</button>
+        </div>
+
+        <!-- Sekčná orech -->
+        <div class="card product-card" data-category="sekcne" data-product="Typizovaná sekčná garážová brána orech">
+          <div class="tag" style="position:absolute;top:16px;right:16px;background:rgba(99,188,70,0.2);color:#63bc46;border:1px solid rgba(99,188,70,0.4)">Skladom ✓</div>
+          <svg width="120" height="140" viewBox="0 0 120 140" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:block;margin:0 auto 12px">
+            <rect x="10" y="20" width="100" height="110" rx="4" stroke="rgba(180,120,60,0.6)" stroke-width="1.5" fill="rgba(180,120,60,0.06)"/>
+            <line x1="10" y1="57" x2="110" y2="57" stroke="rgba(180,120,60,0.4)" stroke-width="1"/>
+            <line x1="10" y1="94" x2="110" y2="94" stroke="rgba(180,120,60,0.4)" stroke-width="1"/>
+            <rect x="45" y="120" width="30" height="6" rx="2" stroke="rgba(180,120,60,0.5)" stroke-width="1" fill="rgba(99,188,70,0.15)"/>
+          </svg>
+          <h3 style="color:#ffffff;font-size:1.1rem;font-weight:700;margin:16px 0 8px">Sekčná brána — Orech</h3>
+          <div style="color:#63bc46;font-size:0.9rem;font-weight:600;margin-bottom:12px">od 2500×2000 mm · 838 € s DPH</div>
+          <ul style="color:#b0b0b0;font-size:0.9rem;list-style:none;padding:0;margin:0 0 16px">
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Šírky: 2500 – 5000 mm</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Tmavá laminácia, premium look</li>
+            <li style="margin-bottom:6px"><span style="color:#63bc46">→ </span>Bezpečnostný zámok v štandarde</li>
+          </ul>
+          <button class="btn" style="width:100%;background:#63bc46;color:#ffffff;border:none;border-radius:8px;padding:14px;font-weight:700;font-size:0.95rem;transition:opacity 0.2s;margin-top:4px" onclick="openModal('Typizovaná sekčná garážová brána orech')">Vyžiadať cenu</button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCENE 4 — ROZMERY ============ -->
+<div class="scene" id="scene3">
+  <div class="scene-sticky" style="overflow-y:auto">
+    <div class="scene-content scene-inner" id="content3" style="padding-top:80px;padding-bottom:40px;text-align:center">
+      <h2>Dostupné rozmery — skladom</h2>
+      <div class="accent-line"></div>
+      <p style="color:#888;max-width:600px;margin:0 auto 24px">Všetky rozmery sú typizované a dostupné okamžite zo skladu. Žiadne čakanie na výrobu.</p>
+      <div style="display:inline-block;background:rgba(99,188,70,0.12);border:1px solid rgba(99,188,70,0.3);color:#63bc46;padding:8px 24px;border-radius:20px;font-weight:700;margin-bottom:32px">30 rozmerových variantov skladom</div>
+
+      <!-- Sekčné brány table -->
+      <h3 style="color:#ffffff;text-align:left;margin-bottom:16px">Sekčné garážové brány</h3>
+      <div class="size-table" style="text-align:left">
+        <table style="border-collapse:collapse;min-width:600px;width:100%">
+          <thead>
+            <tr>
+              <th style="background:rgba(255,255,255,0.08);color:#ffffff;padding:12px 16px;border:1px solid rgba(255,255,255,0.1);font-size:13px;text-align:center">Výška \ Šírka</th>
+              <th style="background:rgba(255,255,255,0.08);color:#ffffff;padding:12px 16px;border:1px solid rgba(255,255,255,0.1);font-size:13px;text-align:center">2500 mm</th>
+              <th style="background:rgba(255,255,255,0.08);color:#ffffff;padding:12px 16px;border:1px solid rgba(255,255,255,0.1);font-size:13px;text-align:center">2625 mm</th>
+              <th style="background:rgba(255,255,255,0.08);color:#ffffff;padding:12px 16px;border:1px solid rgba(255,255,255,0.1);font-size:13px;text-align:center">2750 mm</th>
+              <th style="background:rgba(255,255,255,0.08);color:#ffffff;padding:12px 16px;border:1px solid rgba(255,255,255,0.1);font-size:13px;text-align:center">2875 mm</th>
+              <th style="background:rgba(255,255,255,0.08);color:#ffffff;padding:12px 16px;border:1px solid rgba(255,255,255,0.1);font-size:13px;text-align:center">3000 mm</th>
+              <th style="background:rgba(99,188,70,0.25);color:#63bc46;padding:12px 16px;border:1px solid rgba(99,188,70,0.3);font-size:13px;text-align:center;font-weight:700">5000 mm ★</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="color:#ffffff;font-weight:600;padding:10px 16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03)">2000 mm</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.2);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(99,188,70,0.2)">✅</td>
+            </tr>
+            <tr>
+              <td style="color:#ffffff;font-weight:600;padding:10px 16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03)">2055 mm</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.2);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(99,188,70,0.2)">✅</td>
+            </tr>
+            <tr>
+              <td style="color:#ffffff;font-weight:600;padding:10px 16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03)">2110 mm</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.2);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(99,188,70,0.2)">✅</td>
+            </tr>
+            <tr>
+              <td style="color:#ffffff;font-weight:600;padding:10px 16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03)">2165 mm</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.2);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(99,188,70,0.2)">✅</td>
+            </tr>
+            <tr>
+              <td style="color:#ffffff;font-weight:600;padding:10px 16px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.03)">2220 mm</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.15);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(255,255,255,0.08)">✅</td>
+              <td style="background:rgba(99,188,70,0.2);color:#63bc46;font-weight:700;text-align:center;padding:10px 16px;border:1px solid rgba(99,188,70,0.2)">✅</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="color:#666;font-size:13px;margin-top:12px;text-align:left">* Dostupnosť závisí od aktuálneho stavu skladu. Kontaktujte nás pre overenie.</p>
+
+      <!-- Krídlové -->
+      <h3 style="color:#ffffff;text-align:left;margin-top:40px;margin-bottom:16px">Krídlové garážové brány</h3>
+      <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:flex-start">
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🏠 Pre rodinné domy</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🏭 Pre priemyselné objekty</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🎨 Biela RAL 9016</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🎨 Antracit RAL 7016</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🎨 Zlatý dub</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🎨 Mahagón</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🎨 Orech</div>
+        <div style="background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:14px 20px;color:#ffffff;font-size:0.95rem">🎨 Deep matt RAL 7016</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SCENE 5 — KONTAKT ============ -->
+<div class="scene" id="scene4">
+  <div class="scene-sticky" style="overflow-y:auto">
+    <div class="scene-content scene-inner" id="content4" style="padding-top:80px;padding-bottom:40px;text-align:center">
+      <h2>Máte záujem o spoluprácu?</h2>
+      <div class="accent-line"></div>
+      <div class="contact-grid" style="display:flex;gap:60px;align-items:flex-start;text-align:left;margin-top:20px">
+        <!-- LEFT -->
+        <div style="flex:1;min-width:240px">
+          <div style="color:#ffffff;font-size:1.3rem;font-weight:700;margin-bottom:20px">ROMIG s.r.o.</div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <span>📍</span><span style="color:#cccccc">Kopčianska 15, 85101 Bratislava</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
+            <span>📞</span><a href="tel:+421905522159" style="color:#cccccc;text-decoration:none">+421 905 522 159</a>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+            <span>✉️</span><a href="mailto:office@pematslovakia.com" style="color:#63bc46;text-decoration:none">office@pematslovakia.com</a>
+          </div>
+          <a href="https://wa.me/421905522159?text=Mám záujem o garážové brány Pemat — ROMIG s.r.o." target="_blank" style="display:inline-flex;align-items:center;gap:10px;background:#25D366;color:#ffffff;padding:14px 28px;border-radius:8px;font-weight:700;text-decoration:none;margin-bottom:12px">💬 Napísať na WhatsApp</a><br>
+          <a href="tel:+421905522159" style="display:inline-flex;align-items:center;gap:10px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);color:#ffffff;padding:14px 28px;border-radius:8px;font-weight:700;text-decoration:none">📞 Zavolať</a>
+        </div>
+        <!-- RIGHT — FORM -->
+        <div style="flex:1;min-width:280px">
+          <div id="contactForm">
+            <div style="margin-bottom:16px">
+              <label class="form-label">Meno *</label>
+              <input type="text" class="form-input" id="f-name" placeholder="Ján Novák">
+              <div class="form-error" id="err-name" style="color:#ff6b6b;font-size:13px;display:none;margin-top:4px">Povinné pole</div>
+            </div>
+            <div style="margin-bottom:16px">
+              <label class="form-label">Firma *</label>
+              <input type="text" class="form-input" id="f-firma" placeholder="Vaša firma s.r.o.">
+              <div class="form-error" id="err-firma" style="color:#ff6b6b;font-size:13px;display:none;margin-top:4px">Povinné pole</div>
+            </div>
+            <div style="margin-bottom:16px">
+              <label class="form-label">Telefón</label>
+              <input type="text" class="form-input" id="f-tel" placeholder="+421 9XX XXX XXX">
+            </div>
+            <div style="margin-bottom:16px">
+              <label class="form-label">Email *</label>
+              <input type="email" class="form-input" id="f-email" placeholder="firma@example.sk">
+              <div class="form-error" id="err-email" style="color:#ff6b6b;font-size:13px;display:none;margin-top:4px">Povinné pole</div>
+            </div>
+            <div style="margin-bottom:16px">
+              <label class="form-label">Záujem o</label>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">
+                <label style="color:#cccccc;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" style="accent-color:#63bc46"> Sekčné brány</label>
+                <label style="color:#cccccc;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" style="accent-color:#63bc46"> Krídlové brány</label>
+                <label style="color:#cccccc;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" style="accent-color:#63bc46"> Cenová ponuka</label>
+                <label style="color:#cccccc;font-size:14px;display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" style="accent-color:#63bc46"> Iné</label>
+              </div>
+            </div>
+            <div style="margin-bottom:16px">
+              <label class="form-label">Správa</label>
+              <textarea class="form-input" id="f-msg" rows="4" placeholder="Napíšte nám o vašej požiadavke..." style="resize:vertical"></textarea>
+            </div>
+            <button class="btn" style="width:100%;background:#63bc46;color:#ffffff;border:none;border-radius:8px;padding:16px;font-size:16px;font-weight:700" onclick="submitForm()">Odoslať dopyt →</button>
+          </div>
+          <div id="formSuccess" style="display:none;color:#ffffff;text-align:center;padding:40px 0">
+            <div style="font-size:2rem;margin-bottom:16px">✅</div>
+            <div style="font-size:1.2rem;font-weight:700;color:#ffffff;margin-bottom:8px">Ďakujeme! Ozveme sa do 24 hodín.</div>
+            <div style="color:#63bc46">Kontakt: office@pematslovakia.com</div>
+          </div>
+        </div>
+      </div>
+      <!-- Footer -->
+      <div style="margin-top:60px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);text-align:center">
+        <p style="color:rgba(255,255,255,0.25);font-size:11px;margin:0">Powered by Pemat Slovakia · <a href="https://pematslovakia.com" style="color:rgba(255,255,255,0.3);text-decoration:none">pematslovakia.com</a></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end main-content -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+<script>
+var accent = "#63bc46";
+var currentScene = 0;
+var mascotMsgs = ["Skladom a pripravené! 🏭","Doručíme priamo k vám! 🚚","Ovládanie cez mobil! 📱","Objednajte ešte dnes! ⚡"];
+
+// ---- LOADING SCREEN ----
+window.addEventListener('DOMContentLoaded', function() {
+  var bar = document.getElementById('loading-bar-fill');
+  setTimeout(function(){ bar.style.width = '100%'; }, 50);
+  setTimeout(function(){
+    var ls = document.getElementById('loading-screen');
+    var mc = document.getElementById('main-content');
+    ls.style.opacity = '0';
+    ls.style.pointerEvents = 'none';
+    mc.style.opacity = '1';
+    setTimeout(function(){ ls.style.display='none'; }, 500);
+    initCanvas();
+    setScene(0);
+    animateStats();
+    initScrollTrigger();
+    addRipples();
+    initCardTilt();
+  }, 2200);
+});
+
+// ---- CANVAS ----
+function initCanvas(){
+  var c = document.getElementById('bgCanvas');
+  var ctx = c.getContext('2d');
+  var W = c.width = window.innerWidth;
+  var H = c.height = window.innerHeight;
+  var scrollP = 0;
+  window.addEventListener('resize', function(){
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
+  });
+
+  // Blueprint grid
+  var gridLines = [];
+  for(var i=0;i<30;i++){
+    gridLines.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-0.5)*0.1,vy:(Math.random()-0.5)*0.1,op:Math.random()*0.15});
+  }
+
+  // Dust particles
+  var dust = [];
+  for(var i=0;i<60;i++){
+    dust.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+0.5,vx:(Math.random()-0.5)*0.3,vy:-Math.random()*0.4-0.1,op:Math.random()*0.3+0.1});
+  }
+
+  // Gears
+  var gears = [
+    {x:60, y:H*0.5, r:120, angle:0, speed:0.003},
+    {x:W-60, y:H*0.6, r:100, angle:1, speed:-0.004}
+  ];
+
+  // Sparks
+  var sparks = [];
+  var lastSpark = 0;
+
+  // Dimension arrows (static positions)
+  var arrows = [
+    {x:W*0.15,y:H*0.3},{x:W*0.8,y:H*0.7}
+  ];
+
+  function drawGear(ctx, x, y, r, angle, teeth){
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.strokeStyle = 'rgba(255,140,0,0.1)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    for(var i=0;i<teeth;i++){
+      var a1 = (i/teeth)*Math.PI*2;
+      var a2 = ((i+0.4)/teeth)*Math.PI*2;
+      var a3 = ((i+0.6)/teeth)*Math.PI*2;
+      var a4 = ((i+1)/teeth)*Math.PI*2;
+      var ri = r*0.85, ro = r;
+      ctx.lineTo(Math.cos(a1)*ri, Math.sin(a1)*ri);
+      ctx.lineTo(Math.cos(a2)*ro, Math.sin(a2)*ro);
+      ctx.lineTo(Math.cos(a3)*ro, Math.sin(a3)*ro);
+      ctx.lineTo(Math.cos(a4)*ri, Math.sin(a4)*ri);
+    }
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0,0,r*0.3,0,Math.PI*2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function addSpark(x,y){
+    for(var i=0;i<12;i++){
+      var angle = Math.random()*Math.PI*2;
+      var speed = Math.random()*3+1;
+      sparks.push({x:x,y:y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-2,life:1,decay:Math.random()*0.03+0.02});
+    }
+  }
+
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    var now = Date.now();
+
+    // Grid
+    var gridOp = 0.15 + scrollP * 0.15;
+    ctx.strokeStyle = 'rgba(74,144,217,' + gridOp + ')';
+    ctx.lineWidth = 0.5;
+    for(var xi=0;xi<W;xi+=80){
+      ctx.beginPath(); ctx.moveTo(xi,0); ctx.lineTo(xi,H); ctx.stroke();
+    }
+    for(var yi=0;yi<H;yi+=80){
+      ctx.beginPath(); ctx.moveTo(0,yi); ctx.lineTo(W,yi); ctx.stroke();
+    }
+
+    // Gears
+    gears[0].angle += gears[0].speed;
+    gears[1].angle += gears[1].speed;
+    gears[1].x = W-60;
+    drawGear(ctx, gears[0].x, gears[0].y, gears[0].r, gears[0].angle, 16);
+    drawGear(ctx, gears[1].x, gears[1].y, gears[1].r, gears[1].angle, 14);
+
+    // Sparks every 5s
+    if(now - lastSpark > 5000){
+      addSpark(Math.random()*W*0.8+W*0.1, Math.random()*H*0.6+H*0.2);
+      lastSpark = now;
+    }
+    for(var i=sparks.length-1;i>=0;i--){
+      var s = sparks[i];
+      s.x += s.vx; s.y += s.vy; s.vy += 0.1; s.life -= s.decay;
+      if(s.life <= 0){ sparks.splice(i,1); continue; }
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,2,0,Math.PI*2);
+      ctx.fillStyle = 'rgba(255,140,0,'+s.life+')';
+      ctx.fill();
+    }
+
+    // Dust
+    for(var i=0;i<dust.length;i++){
+      var d = dust[i];
+      d.x += d.vx; d.y += d.vy;
+      if(d.y < -5){ d.y = H+5; d.x = Math.random()*W; }
+      if(d.x < -5) d.x = W+5;
+      if(d.x > W+5) d.x = -5;
+      ctx.beginPath();
+      ctx.arc(d.x,d.y,d.r,0,Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,'+d.op+')';
+      ctx.fill();
+    }
+
+    // Dimension arrows
+    arrows.forEach(function(a){
+      ctx.strokeStyle = 'rgba(99,188,70,0.12)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(a.x-30,a.y); ctx.lineTo(a.x+30,a.y);
+      ctx.moveTo(a.x-30,a.y-5); ctx.lineTo(a.x-30,a.y+5);
+      ctx.moveTo(a.x+30,a.y-5); ctx.lineTo(a.x+30,a.y+5);
+      ctx.stroke();
+    });
+
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  // Scroll progress
+  window.addEventListener('scroll', function(){
+    var dH = document.documentElement.scrollHeight - window.innerHeight;
+    scrollP = dH > 0 ? window.scrollY / dH : 0;
+    document.getElementById('progressBar').style.width = (scrollP*100) + '%';
+  });
+}
+
+// ---- SCENE MANAGEMENT ----
+function setScene(i){
+  currentScene = i;
+  for(var j=0;j<5;j++){
+    var el = document.getElementById('content'+j);
+    if(el) el.classList.remove('active');
+    var dot = document.getElementById('navDots').children[j];
+    if(dot) dot.classList.remove('active');
+  }
+  var el = document.getElementById('content'+i);
+  if(el) el.classList.add('active');
+  var dot = document.getElementById('navDots').children[i];
+  if(dot) dot.classList.add('active');
+  showMascotBubble(mascotMsgs[i % mascotMsgs.length]);
+}
+
+function scrollToScene(i){
+  var scene = document.getElementById('scene'+i);
+  if(scene){
+    var offset = scene.offsetTop;
+    window.scrollTo({top: offset + 10, behavior: 'smooth'});
+  }
+}
+
+// ---- SCROLL TRIGGER ----
+function initScrollTrigger(){
+  if(typeof gsap === 'undefined') return;
+  gsap.registerPlugin(ScrollTrigger);
+  for(var i=0;i<5;i++){
+    (function(idx){
+      ScrollTrigger.create({
+        trigger: '#scene'+idx,
+        start: 'top top',
+        end: 'bottom top',
+        onEnter: function(){ setScene(idx); },
+        onEnterBack: function(){ setScene(idx); }
+      });
+    })(i);
+  }
+  // Mascot bounce
+  var mascot = document.getElementById('mascot');
+  if(mascot && gsap){
+    gsap.to(mascot, {y:-8, yoyo:true, repeat:-1, duration:1.2, ease:"sine.inOut"});
+  }
+}
+
+// ---- STATS COUNTER ----
+function animateStats(){
+  document.querySelectorAll('[data-target]').forEach(function(el){
+    var target = parseInt(el.getAttribute('data-target'));
+    var start = null;
+    function step(ts){
+      if(!start) start = ts;
+      var prog = Math.min((ts-start)/2000, 1);
+      var ease = 1 - Math.pow(1-prog, 3);
+      el.textContent = Math.round(ease * target) + (target > 0 ? '+' : '');
+      if(prog < 1) requestAnimationFrame(step);
+      else el.textContent = target + (target > 0 ? '+' : '');
+    }
+    requestAnimationFrame(step);
+  });
+}
+
+// ---- PRODUCT FILTER ----
+function filterProducts(cat, btn){
+  document.querySelectorAll('.filter-btn').forEach(function(b){
+    b.style.background = 'rgba(255,255,255,0.06)';
+    b.style.color = '#cccccc';
+    b.style.border = '1px solid rgba(255,255,255,0.1)';
+  });
+  btn.style.background = accent;
+  btn.style.color = '#ffffff';
+  btn.style.border = '1px solid ' + accent;
+  document.querySelectorAll('.product-card').forEach(function(card){
+    if(cat === 'all' || card.getAttribute('data-category') === cat){
+      card.style.display = '';
+    } else {
+      card.style.display = 'none';
+    }
+  });
+}
+
+// ---- MODAL ----
+function openModal(productName){
+  document.getElementById('modalTitle').textContent = 'Záujem o ' + productName;
+  document.getElementById('modalWhatsapp').href = 'https://wa.me/421905522159?text=Mám záujem o ' + encodeURIComponent(productName) + ' — ROMIG s.r.o.';
+  document.getElementById('modalEmail').href = 'mailto:office@pematslovakia.com?subject=Dopyt: ' + encodeURIComponent(productName);
+  document.getElementById('productModal').classList.add('open');
+}
+function closeModal(e){
+  if(!e || e.target === document.getElementById('productModal')){
+    document.getElementById('productModal').classList.remove('open');
+  }
+}
+document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
+
+// ---- MASCOT ----
+document.getElementById('mascot').addEventListener('click', function(){
+  if(typeof gsap !== 'undefined'){
+    gsap.to('#mascot', {rotation:360, duration:0.5, ease:"back.out", onComplete:function(){ gsap.set('#mascot',{rotation:0}); }});
+  }
+  var msgs = mascotMsgs;
+  var msg = msgs[Math.floor(Math.random()*msgs.length)];
+  showMascotBubble(msg);
+});
+function showMascotBubble(msg){
+  var b = document.getElementById('speech-bubble');
+  b.textContent = msg;
+  b.style.opacity = '1';
+  setTimeout(function(){ b.style.opacity = '0'; }, 3000);
+}
+
+// ---- RIPPLE ----
+function addRipples(){
+  document.querySelectorAll('.btn').forEach(function(btn){
+    btn.style.position = 'relative';
+    btn.style.overflow = 'hidden';
+    btn.addEventListener('click', function(e){
+      var rect = btn.getBoundingClientRect();
+      var r = document.createElement('span');
+      r.className = 'ripple';
+      var size = Math.max(btn.offsetWidth, btn.offsetHeight);
+      r.style.cssText = 'width:'+size+'px;height:'+size+'px;left:'+(e.clientX-rect.left-size/2)+'px;top:'+(e.clientY-rect.top-size/2)+'px;position:absolute;border-radius:50%;background:rgba(255,255,255,0.25);transform:scale(0);animation:ripple-anim 0.6s linear;pointer-events:none';
+      btn.appendChild(r);
+      setTimeout(function(){ r.remove(); }, 600);
+    });
+  });
+}
+
+// ---- CARD TILT ----
+function initCardTilt(){
+  document.querySelectorAll('.card').forEach(function(card){
+    card.addEventListener('mousemove', function(e){
+      var rect = card.getBoundingClientRect();
+      var cx = rect.left + rect.width/2;
+      var cy = rect.top + rect.height/2;
+      var dx = (e.clientX - cx) / (rect.width/2);
+      var dy = (e.clientY - cy) / (rect.height/2);
+      card.style.transform = 'perspective(600px) rotateX('+(dy*-6)+'deg) rotateY('+(dx*8)+'deg) translateY(-4px)';
+    });
+    card.addEventListener('mouseleave', function(){
+      card.style.transform = '';
+    });
+  });
+}
+
+// ---- FORM SUBMIT ----
+function submitForm(){
+  var ok = true;
+  ['name','firma','email'].forEach(function(f){
+    var v = document.getElementById('f-'+f).value.trim();
+    if(!v){ document.getElementById('err-'+f).style.display='block'; ok=false; }
+    else { document.getElementById('err-'+f).style.display='none'; }
+  });
+  if(ok){
+    document.getElementById('contactForm').style.display = 'none';
+    document.getElementById('formSuccess').style.display = 'block';
+  }
+}
+</script>
+</body>
+</html>
